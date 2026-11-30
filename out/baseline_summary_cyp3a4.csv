@@ -1,0 +1,6 @@
+,,auroc,auroc,mcc,mcc
+,,mean,std,mean,std
+endpoint,model,,,,
+cyp3a4,hgb_full,0.91,0.007,0.64,0.012
+cyp3a4,rf_full,0.89,0.009,0.598,0.016
+cyp3a4,trivial_mw_logp,0.752,0.018,0.342,0.034

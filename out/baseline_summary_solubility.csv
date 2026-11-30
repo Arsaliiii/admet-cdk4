@@ -1,0 +1,6 @@
+,,rmse,rmse,r2,r2
+,,mean,std,mean,std
+endpoint,model,,,,
+solubility,hgb_full,1.05,0.035,0.813,0.034
+solubility,rf_full,1.104,0.052,0.793,0.041
+solubility,trivial_mw_logp,1.53,0.048,0.605,0.063

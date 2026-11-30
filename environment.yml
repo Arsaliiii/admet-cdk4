@@ -1,0 +1,15 @@
+name: chem-admet
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - rdkit=2023.9.6
+  - numpy=1.26.4
+  - pandas=2.3.3
+  - scikit-learn=1.2.2
+  - joblib=1.6.0
+  - setuptools=80.10.2
+  - pytest=9.2.0
+  - pip
+  - pip:
+      - PyTDC==1.0.0
