@@ -39,3 +39,7 @@ Docker: `docker build -t admet . && docker run --rm admet` (runs the tests).
 
 ## Limitations
 See [report.md](report.md#limitations).
+
+## License
+
+Code: MIT.
