@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 *.npz
 *.save
+out/predictions_*.csv
