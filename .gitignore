@@ -1,5 +1,6 @@
 data/
-.git/
+out_before_chirality/
 __pycache__/
 .pytest_cache/
-*.npz*.save
+*.npz
+*.save

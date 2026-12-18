@@ -1,5 +1,6 @@
 import pandas as pd
 
+CYP_PCT_MAX = None        # set e.g. 0.5 to exclude the top half by predicted CYP3A4 inhibition
 PIC50_QUANTILE = 0.75     # top quartile potency
 MAX_LIPINSKI = 1
 HERG_PCT_MAX = 0.5        # lower half of series by hERG probability
@@ -34,6 +35,9 @@ steps = [
     (f"hERG percentile <= {HERG_PCT_MAX}", s["herg_pct"] <= HERG_PCT_MAX),
     (f"solubility percentile >= {SOL_PCT_MIN}", s["sol_pct"] >= SOL_PCT_MIN),
 ]
+if CYP_PCT_MAX is not None:
+    steps.append((f"CYP3A4 percentile <= {CYP_PCT_MAX}", s["cyp3a4_pct"] <= CYP_PCT_MAX))
+
 print(f"\n--- shortlist attrition (start: {len(s)}) ---")
 for label, mask in steps:
     s = s[mask.loc[s.index]]

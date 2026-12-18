@@ -9,9 +9,10 @@ _names = [n for n, _ in Descriptors.descList]
 
 
 def _fp(smi):
-    gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+    gen = rdFingerprintGenerator.GetMorganGenerator(
+        radius=2, fpSize=2048, includeChirality=True
+    )
     return gen.GetFingerprintAsNumPy(Chem.MolFromSmiles(smi))
-
 
 def _desc(smi):
     RDLogger.DisableLog("rdApp.*")
