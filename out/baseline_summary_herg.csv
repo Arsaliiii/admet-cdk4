@@ -1,6 +1,6 @@
 ,,auroc,auroc,mcc,mcc
 ,,mean,std,mean,std
 endpoint,model,,,,
-herg,hgb_full,0.836,0.039,0.528,0.091
-herg,rf_full,0.865,0.04,0.551,0.107
+herg,hgb_full,0.836,0.041,0.547,0.076
+herg,rf_full,0.865,0.042,0.551,0.105
 herg,trivial_mw_logp,0.751,0.057,0.444,0.102
