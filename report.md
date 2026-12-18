@@ -104,14 +104,15 @@ The shortlist size ranges from 26 to 192 depending on the cutoffs, so it should 
 - No per-prediction uncertainty is estimated; the similarity tiers are a coarse proxy and are not informative for hERG.
 - Seeds share molecules across splits, so paired standard deviations are optimistic. Model choice used the same splits as scoring, with only two candidates and no tuning.
 - Shortlist thresholds are arbitrary and the list is sensitive to them (see Robustness checks).
+- The shortlist is ranked on CDK4/cyclin D1 pIC50 only and does not consider selectivity or scaffold diversity. 15 of the 63 shortlisted compounds (24%, against 1.4% of the series) contain a flavopiridol-type core (5,7-dihydroxychromone/chromanone with an N-methyl-3-hydroxypiperidin-4-yl group), a known pan-CDK chemotype. One of them, CHEMBL5196505, has reported IC50 values of 0.08 nM against CDK1/cyclin B, 1.07 nM against CDK2/cyclin E and 2.07 nM against CDK4/cyclin D1. ChEMBL holds no measured ADME or toxicity data for it (three binding records, all from a review article). Its predicted solubility (log S -3.88) and CYP3A4 non-inhibitor call agree with SwissADME (ESOL log S -3.83; CYP3A4 inhibitor: no), which is a consistency check against another model, not experimental validation.
 
 ## Future work
 - Nested scaffold cross-validation, or an external held-out test set, to separate model selection from evaluation.
 - Ablation (Morgan only, descriptors only, combined) and a factorial comparison of fingerprint settings; a nearest-neighbour similarity baseline.
 - Conformal or ensemble-based uncertainty estimates.
 - External validation on kinase inhibitors, including ranking within a chemical series.
-- Experimental ADMET data for shortlisted compounds from the source publications, and comparison with other predictors (for example SwissADME).
 - Censoring-aware potency handling and condition-aware standardization.
+- Selectivity filtering (CDK1/CDK2/CDK6 data) and scaffold-diversity selection
 
 ## Reproducibility
 `python -m admet.standardize`, `python -m admet.baseline <endpoint>`, `python -m admet.domain <endpoint>`, `python -m admet.profile <csv> <smiles-col>`, `python admet/summarize.py`, `python admet/sensitivity.py`, `python -m pytest`, `python admet/herg_metrics.py <endpoint> <model>`.
