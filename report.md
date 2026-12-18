@@ -45,6 +45,19 @@ Error versus max Tanimoto similarity to the training set (chosen model, pooled t
 
 Error falls with similarity for solubility (break near 0.6) and CYP3A4. hERG shows no consistent trend (AUROC 0.847, 0.885, 0.753 and 1.000 on 66 compounds in the top bin), so similarity is not a usable reliability flag there.
 
+## Classification metrics (hERG, CYP3A4)
+Threshold 0.5, mean ± std over seeds, scaffold splits. Prevalence of the positive class: hERG 0.68 (121 test compounds per seed), CYP3A4 0.40 (2,443).
+
+| Endpoint (model) | Sensitivity | Specificity | FNR | Precision | PR-AUC | Brier | Spec. at 95% sens. |
+|---|---|---|---|---|---|---|---|
+| hERG (RF) | 0.920 ± 0.034 | 0.586 ± 0.124 | 0.080 ± 0.034 | 0.829 ± 0.040 | 0.921 ± 0.031 | 0.133 ± 0.017 | 0.480 ± 0.139 |
+| hERG (MW+logP) | 0.869 ± 0.042 | 0.550 ± 0.122 | 0.131 ± 0.042 | 0.809 ± 0.030 | 0.835 ± 0.034 | 0.176 ± 0.019 | 0.377 ± 0.121 |
+| CYP3A4 (HGB) | 0.779 ± 0.018 | 0.862 ± 0.024 | 0.221 ± 0.018 | 0.788 ± 0.018 | 0.865 ± 0.014 | 0.118 ± 0.007 | 0.637 ± 0.023 |
+| CYP3A4 (MW+logP) | 0.625 ± 0.034 | 0.720 ± 0.031 | 0.375 ± 0.034 | 0.594 ± 0.020 | 0.629 ± 0.024 | 0.205 ± 0.010 | 0.361 ± 0.033 |
+
+A constant prediction at the prevalence gives a Brier score of 0.218 (hERG) and 0.239 (CYP3A4). The hERG model is a high-sensitivity, low-specificity screen: it flags most compounds as blockers, which is consistent with the saturated CDK4 predictions. CYP3A4 HGB is well calibrated on the test sets (predicted and observed rates within 0.03 in most bins); hERG RF is overconfident for predicted probabilities between 0.2 and 0.6 (for example 0.36 predicted vs 0.26 observed). Calibration tables are in `out/herg_calibration_rf_full.csv` and `out/cyp3a4_calibration_hgb_full.csv`. This is benchmark calibration only and does not transfer to the CDK4 series.
+
+
 ## CDK4 series profile (n = 1,909)
 
 | Endpoint | Median max-sim (CDK4) | Median max-sim (scaffold-split test) | Share with sim < 0.4 |
@@ -87,7 +100,7 @@ The shortlist size ranges from 26 to 192 depending on the cutoffs, so it should 
 - Scaffold-split test sets exclude acyclic molecules (they share one empty scaffold and always go to train), so solubility metrics describe ring-containing molecules.
 - AqSolDB is dominated by industrial and environmental chemicals, not drug-like space.
 - Parent-form standardization removes salt effects on solubility and conflicting salt-form duplicates were dropped; experimental conditions (pH, temperature) are not available to separate them.
-- Class probabilities are uncalibrated; 0.5 is a rank-based cut. Reported classification metrics are AUROC and MCC only; sensitivity, specificity, PR-AUC, false-negative rate and Brier score are not yet reported.
+- Probabilities are calibrated on the scaffold-split test sets only (hERG RF is overconfident at mid-range probabilities); on the CDK4 series, calibration is unknown and 0.5 is used as a rank-based cut. The hERG test sets are small (121 compounds per seed), so these estimates are noisy.
 - No per-prediction uncertainty is estimated; the similarity tiers are a coarse proxy and are not informative for hERG.
 - Seeds share molecules across splits, so paired standard deviations are optimistic. Model choice used the same splits as scoring, with only two candidates and no tuning.
 - Shortlist thresholds are arbitrary and the list is sensitive to them (see Robustness checks).
@@ -95,14 +108,13 @@ The shortlist size ranges from 26 to 192 depending on the cutoffs, so it should 
 ## Future work
 - Nested scaffold cross-validation, or an external held-out test set, to separate model selection from evaluation.
 - Ablation (Morgan only, descriptors only, combined) and a factorial comparison of fingerprint settings; a nearest-neighbour similarity baseline.
-- Calibration curves, Brier scores and additional hERG metrics (sensitivity, specificity, PR-AUC, false-negative rate).
 - Conformal or ensemble-based uncertainty estimates.
 - External validation on kinase inhibitors, including ranking within a chemical series.
 - Experimental ADMET data for shortlisted compounds from the source publications, and comparison with other predictors (for example SwissADME).
 - Censoring-aware potency handling and condition-aware standardization.
 
 ## Reproducibility
-`python -m admet.standardize`, `python -m admet.baseline <endpoint>`, `python -m admet.domain <endpoint>`, `python -m admet.profile <csv> <smiles-col>`, `python admet/summarize.py`, `python admet/sensitivity.py`, `python -m pytest`.
+`python -m admet.standardize`, `python -m admet.baseline <endpoint>`, `python -m admet.domain <endpoint>`, `python -m admet.profile <csv> <smiles-col>`, `python admet/summarize.py`, `python admet/sensitivity.py`, `python -m pytest`, `python admet/herg_metrics.py <endpoint> <model>`.
 Diagnostics: `python admet/count_stereo.py <csv> <smiles-col>`, `python admet/check_label_conflict.py <csv> <cls|reg>`.
 - Feature matrices are cached in `data/feat_<endpoint>.npz`; delete them after any change to `admet/features.py`.
 - Results were produced in a conda environment (Python 3.12.16) in which numpy 1.26.4, pandas 2.3.3, rdkit 2023.9.6 and scikit-learn 1.2.2 were installed from PyPI. The provided environment.yml and Dockerfile use Python 3.11 with conda-forge builds of the same library versions, because conda-forge has no Python 3.12 build of scikit-learn 1.2.2. Tests pass in the container; numeric results were not regenerated there.

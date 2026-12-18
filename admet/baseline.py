@@ -14,7 +14,7 @@ from admet.features import morgan, rdkit_desc
 
 N_SEEDS = {"solubility": 5, "herg": 20, "cyp3a4": 5}
 TRIVIAL = ["MolWt", "MolLogP"]
-
+PRED_ROWS = []
 
 def get_features(name, smiles):
     cache = Path(f"data/feat_{name}.npz")
@@ -64,7 +64,14 @@ def run(name):
                                ("trivial_mw_logp", X_triv, "rf")]:
             imp = SimpleImputer(strategy="median").fit(X[tr])
             m = make_model(task, seed, kind).fit(imp.transform(X[tr]), y[tr])
-            s = score(task, m, imp.transform(X[te]), y[te])
+            Xte = imp.transform(X[te])
+            s = score(task, m, Xte, y[te])
+            if task != "regression":
+                prob = m.predict_proba(Xte)[:, 1]
+                for i, yt, pp in zip(te, y[te], prob):
+                    PRED_ROWS.append({"endpoint": name, "model": label, "seed": seed,
+                                      "smiles": df["smiles"].iloc[i],
+                                      "y_true": int(yt), "y_prob": float(pp)})
             print(f"[{name}] seed {seed} {label}: {s}", flush=True)
             rows.append({"endpoint": name, "model": label, "seed": seed, **s})
     return pd.DataFrame(rows)
@@ -88,5 +95,7 @@ if __name__ == "__main__":
     summary = res.drop(columns="seed").groupby(["endpoint", "model"]).agg(["mean", "std"]).round(3)
     print(summary)
     summary.to_csv(f"out/baseline_summary_{tag}.csv")
+    if PRED_ROWS:
+        pd.DataFrame(PRED_ROWS).to_csv(f"out/predictions_{tag}.csv", index=False)
     for n in names_to_run:
         paired_report(res, n)
